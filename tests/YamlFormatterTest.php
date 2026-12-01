@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests;
 
 use EugeneErg\IcuI18nTranslator\DataTransferObjects\FilePathContainer;
+use EugeneErg\IcuI18nTranslator\DataTransferObjects\Message;
 use EugeneErg\IcuI18nTranslator\DataTransferObjects\TranslationFile;
 use EugeneErg\IcuI18nTranslator\FileLanguages;
 use EugeneErg\IcuI18nTranslator\Testing\InMemoryTranslator;
-use EugeneErg\ICUMessageFormatParser\DataTransferObjects\Types;
 use EugeneErg\ICUMessageFormatParser\Parser;
 use EugeneErg\YamlFormatterIcuI18nTranslator\Exceptions\YamlFormatException;
 use EugeneErg\YamlFormatterIcuI18nTranslator\YamlFormatter;
@@ -43,7 +43,7 @@ final class YamlFormatterTest extends TestCase
     private static function strings(FilePathContainer $tree): array
     {
         return array_map(
-            static fn (FilePathContainer|Types $child): array|string => $child instanceof FilePathContainer ? self::strings($child) : (string) $child,
+            static fn (FilePathContainer|Message $child): array|string => $child instanceof FilePathContainer ? self::strings($child) : (string) $child->types,
             $tree->children,
         );
     }
@@ -77,10 +77,10 @@ final class YamlFormatterTest extends TestCase
     {
         $parser = new Parser();
         $written = (new YamlFormatter(indent: 2))->format(TranslationFile::single('fr', new FilePathContainer([
-            'files' => $parser->parse('{n, plural, one {# fichier} other {# fichiers}}'),
-            'colon' => $parser->parse('Note: text'),
-            'number' => $parser->parse('42'),
-            'group' => new FilePathContainer(['a' => $parser->parse('#1')]),
+            'files' => new Message($parser->parse('{n, plural, one {# fichier} other {# fichiers}}')),
+            'colon' => new Message($parser->parse('Note: text')),
+            'number' => new Message($parser->parse('42')),
+            'group' => new FilePathContainer(['a' => new Message($parser->parse('#1'))]),
         ])));
 
         $this->assertSame("files: '{n, plural, one {# fichier} other {# fichiers}}'\ncolon: 'Note: text'\nnumber: '42'\ngroup:\n  a: '#1'\n", $written);

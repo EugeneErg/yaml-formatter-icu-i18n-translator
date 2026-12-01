@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace EugeneErg\YamlFormatterIcuI18nTranslator;
 
 use EugeneErg\IcuI18nTranslator\DataTransferObjects\FilePathContainer;
+use EugeneErg\IcuI18nTranslator\DataTransferObjects\Message;
 use EugeneErg\IcuI18nTranslator\DataTransferObjects\TranslationFile;
 use EugeneErg\IcuI18nTranslator\Exceptions\TranslatorExceptionInterface;
 use EugeneErg\IcuI18nTranslator\FileLanguages;
 use EugeneErg\IcuI18nTranslator\FormatterInterface;
 use EugeneErg\IcuI18nTranslator\Syntax\IcuSyntax;
 use EugeneErg\IcuI18nTranslator\Syntax\MessageSyntaxInterface;
-use EugeneErg\ICUMessageFormatParser\DataTransferObjects\Types;
 use EugeneErg\YamlFormatterIcuI18nTranslator\Exceptions\YamlFormatException;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
@@ -101,10 +101,10 @@ final readonly class YamlFormatter implements FormatterInterface
         return new FilePathContainer($children);
     }
 
-    private function message(string $text, string $key, string $locale): Types
+    private function message(string $text, string $key, string $locale): Message
     {
         try {
-            return $this->syntax->toIcu($text, $locale);
+            return new Message($this->syntax->toIcu($text, $locale));
         } catch (TranslatorExceptionInterface $exception) {
             throw new YamlFormatException("\"{$key}\": {$exception->getMessage()}", previous: $exception);
         }
@@ -116,9 +116,9 @@ final readonly class YamlFormatter implements FormatterInterface
     private function data(FilePathContainer $container, string $locale): array
     {
         return array_map(
-            fn (FilePathContainer|Types $child): array|string => $child instanceof FilePathContainer
+            fn (FilePathContainer|Message $child): array|string => $child instanceof FilePathContainer
                 ? $this->data($child, $locale)
-                : $this->syntax->fromIcu($child, $locale),
+                : $this->syntax->fromIcu($child->types, $locale),
             $container->children,
         );
     }
