@@ -30,6 +30,7 @@ app.menu.open: Open
 - **Values that are not text** are refused with the key named. A number or a boolean is not a message, so quote it:
   `code: '404'`. An empty value is refused too.
 - **Indentation** is 4 spaces by default; set `indent: 2` for 2.
+- **Messages** are ICU by default; pass another `MessageSyntaxInterface` for other syntaxes.
 
 ## Development
 
